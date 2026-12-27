@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HUDCheck: see your game the way other players will</title>
+<meta name="description" content="Drop in a game screenshot and find text that is too small, too faint or confusing for color-blind players on Steam Deck, TV, PC and phone. Free, open source, and your picture never leaves your computer.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314242c'/%3E%3Cpath d='M6 12V6h6M20 6h6v6M26 20v6h-6M12 26H6v-6' fill='none' stroke='%23ffc845' stroke-width='3'/%3E%3Cpath d='M11 16.5l3.5 3.5 7-8' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./" aria-label="HUDCheck, start again">
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M4 11V4h7M21 4h7v7M28 21v7h-7M11 28H4v-7" fill="none" stroke="#ffc845" stroke-width="3"/><path d="M10 16.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3"/></svg>
+    HUDCheck
+  </a>
+  <p class="private">Your picture stays on this computer. Nothing is uploaded.</p>
+  <div class="top-actions" id="topActions" hidden>
+    <button type="button" class="btn quiet" id="saveReport">Save report picture</button>
+    <label class="btn" for="file">Check another screenshot</label>
+  </div>
+</header>
+<p class="error" id="error" role="alert" hidden></p>
+
+<input type="file" id="file" accept="image/*" class="visually-hidden">
+
+<main id="start" class="start">
+  <div class="pitch">
+    <h1>Can everyone read your game?</h1>
+    <p>Your game looks fine on your own screen. Drop in a screenshot to see how it holds up on a Steam Deck, on a TV across the room, on a phone, and for color-blind players.</p>
+  </div>
+  <label class="drop" id="drop" for="file">
+    <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+    <strong>Drop a game screenshot here</strong>
+    <span>or click to choose one, or paste with Ctrl+V</span>
+  </label>
+  <p class="or"><button type="button" class="btn" id="example">Try it with an example game</button></p>
+  <section class="tips" aria-label="Taking a good screenshot">
+    <h2>For the best result</h2>
+    <ul>
+      <li>Take the screenshot inside your game, without the desktop or window border around it.</li>
+      <li>Save it as PNG. JPG blurs small text.</li>
+      <li>For an exact Steam Deck check, set your game window to 1280 x 800 first.</li>
+    </ul>
+  </section>
+</main>
+
+<main id="work" class="work" hidden>
+  <section class="stage" aria-label="Preview">
+    <div class="controls">
+      <fieldset class="seg"><legend>See it on</legend><div id="devices"></div></fieldset>
+      <fieldset class="seg"><legend>See it as</legend><div id="visions"></div></fieldset>
+      <button type="button" class="btn light" id="realSize">Show real size</button>
+    </div>
+    <div class="mat" id="mat">
+      <div class="frame" id="frame">
+        <canvas id="view" aria-label="Your screenshot with the findings marked"></canvas>
+        <div id="marks"></div>
+        <div id="handBox" hidden></div>
+      </div>
+      <div class="busy" id="busy" hidden><p id="busyText" role="status">Looking for text</p><progress id="bar" max="1" value="0"></progress></div>
+    </div>
+    <p class="caption" id="caption"></p>
+  </section>
+  <section class="report" aria-label="Report">
+    <div class="summary" id="summary" aria-live="polite"></div>
+    <div id="sections"></div>
+    <div class="hand">
+      <h2>Did it miss some text?</h2>
+      <p>Text in fancy fonts or on busy backgrounds can slip past. Measure it yourself by drawing a box around one capital letter or number.</p>
+      <button type="button" class="btn" id="hand" aria-pressed="false">Measure by hand</button>
+      <p class="hand-result" id="handResult" role="status"></p>
+    </div>
+    <p class="fine">HUDCheck only sees a picture. It can't tell whether your game runs well on a device, and passing here isn't an official Steam or Xbox approval.</p>
+  </section>
+</main>
+
+<dialog id="real" class="real" aria-label="Real size preview">
+  <div class="real-bar">
+    <label>My screen is <select id="inches"></select></label>
+    <p id="realText"></p>
+    <button type="button" class="btn light" id="realClose">Close</button>
+  </div>
+  <div class="real-room"><div class="device" id="device"><canvas id="realView"></canvas></div></div>
+</dialog>
+
+<script src="js/core/color.js"></script>
+<script src="js/core/text-model.js"></script>
+<script src="js/core/textfinder.js"></script>
+<script src="js/core/analyze.js"></script>
+<script src="js/core/measure-box.js"></script>
+<script src="js/devices.js"></script>
+<!-- Checks. Add yours here, one file each. -->
+<script src="js/checks/text-size.js"></script>
+<script src="js/checks/contrast.js"></script>
+<script src="js/checks/color-blindness.js"></script>
+<script src="js/example.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

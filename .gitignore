@@ -1,0 +1,6 @@
+.godot/
+/shots/
+/rows*.json
+node_modules/
+.DS_Store
+Thumbs.db
