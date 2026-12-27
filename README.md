@@ -33,7 +33,7 @@ The text finder was measured on 80 made-up game screens with fonts it had never 
 
 | | Result |
 | --- | --- |
-| Readable text it found | 89% of 987 pieces |
+| Readable text it found | 90% of 987 pieces |
 | Things it wrongly called text | about 1 in every 2 screenshots |
 | Letter height right (within 1 pixel or 10%) | 84% |
 | Right about whether contrast is too low | 93% |

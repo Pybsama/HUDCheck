@@ -108,7 +108,8 @@ test('the page loads every script and check in the project', () => {
 });
 
 // Pixel letters, five dots wide and seven tall, like the fonts in many small games.
-const DOTS = { L: '1....1....1....1....1....1....11111', E: '111111....1....1111.1....1....11111', F: '111111....1....1111.1....1....1....', I: '11111..1....1....1....1....1..11111', P: '1111.1...11...11111.1....1....1....', U: '1...11...11...11...11...11...1.111.' };
+const DOTS = { L: '1....1....1....1....1....1....11111', E: '111111....1....1111.1....1....11111', F: '111111....1....1111.1....1....1....', I: '11111..1....1....1....1....1..11111', P: '1111.1...11...11111.1....1....1....', U: '1...11...11...11...11...11...1.111.',
+  A: '.111.1...11...1111111...11...11...1', 3: '1111.....1....1.111.....1....11111.', l: '.11....1....1....1....1....1...111.', p: '..........1111.1...11...11111.1....1....1....', y: '..........1...11...11...1.1111....1....1.111.' };
 function letters(word, x, y, dot, color) {
   const out = [];
   [...word].forEach((ch, n) => { if (DOTS[ch]) [...DOTS[ch]].forEach((d, i) => { if (d === '1') out.push([x + (n * 6 + (i % 5)) * dot, y + ((i / 5) | 0) * dot, dot, dot, color]); }); });
@@ -135,6 +136,17 @@ test('keeps a whole letter when one of its strokes is brighter than the rest', (
   const parts = [];
   HC.textFinder._patches(val, rgba, w, h, parts, false);
   assert.ok(parts.some((p) => p.h === 14 && p.w >= 9), JSON.stringify(parts.map((p) => [p.w, p.h])));
+});
+
+test('finds the whole word, up to its first and last letter', () => {
+  // The A sits higher than "pply", the y hangs lower than "FULL", and the 3 stands on its own.
+  for (const word of ['Apply', 'FULLy', 'PILL 3']) for (const dot of [2, 3]) {
+    const boxes = letters(word, 40, 40, dot, [240, 240, 240]), end = Math.max(...boxes.map((b) => b[0] + b[2]));
+    const found = HC.textFinder.find(picture(400, 100, [20, 30, 40], boxes));
+    assert.equal(found.length, 1, word);
+    near(found[0].box.x, 40, 1);
+    near(found[0].box.x + found[0].box.w, end, 1);
+  }
 });
 
 test('a paragraph is one text, even if its last line has no tall letters', () => {

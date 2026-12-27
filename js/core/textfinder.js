@@ -6,6 +6,7 @@
  *  2. Patches of similar size and color that sit next to each other are joined into lines.
  *  3. A small scoring model decides which lines look like text and not a fence or a row of icons.
  *  4. Each line is measured again on the original pixels to get letter height and colors.
+ *  5. Letters that were left out at either end of a line are added.
  *
  * No dependencies; works in browsers and Node. */
 (function (root) {
@@ -343,10 +344,12 @@
     const val = new Uint8Array(n);
     for (let i = 0; i < n; i++) val[i] = (data[i * 4] * 77 + data[i * 4 + 1] * 150 + data[i * 4 + 2] * 29) >> 8;
     const out = [];
+    out.shapes = {}; // every patch, so lines can be completed later
     for (const dark of [false, true]) {
       if (dark) for (let i = 0; i < n; i++) val[i] = 255 - val[i];
       const cs = [];
       patches(val, data, w, h, cs, dark);
+      out.shapes[dark] = cs;
       yield dark ? 0.8 : 0.4;
       const seen = new Set();
       for (const g of [...lines(cs, w, h, true), ...lines(cs, w, h, false)]) {
@@ -357,7 +360,8 @@
         const s = separate(img, box, g);
         const letter = measure(img, box, g, s);
         if (letter < MIN_H) continue;
-        out.push({ box, letter, fg: s.fg, bg: s.bg, dark, parts: g.length, features: describe(g, box, s, letter) });
+        const base = commonest(g.map((c) => c.y + c.h), Math.max(1, letter * 0.1));
+        out.push({ box, letter, base, fg: s.fg, bg: s.bg, dark, parts: g.length, features: describe(g, box, s, letter) });
       }
       yield dark ? 0.95 : 0.5;
     }
@@ -402,6 +406,7 @@
       }
       kept.push(c);
     }
+    if (all.shapes) for (const c of kept) complete(c, all.shapes[c.dark], kept);
     return joinWords(kept).sort((a, b) => a.box.y - b.box.y || a.box.x - b.box.x);
   }
 
@@ -421,6 +426,35 @@
         s.shadow = true;
         c.score = Math.max(c.score, s.score);
       }
+    }
+  }
+
+  /** Adds letters that belong to a line but were left out at its ends. That happens when neither
+   *  their top nor their bottom lines up with the letter beside them, like the A in "Apply" and
+   *  the y in "only", or when they stand alone, like the 3 in "Day 3". */
+  function complete(line, shapes, kept) {
+    const L = line.letter, tol = Math.max(1, L * 0.12), b = (line.box = { ...line.box });
+    // In "pply" most letters hang down, so the line seems to sit lower than it does. Allow for that.
+    const fits = shapes.filter((s) => s.h > L * 0.55 && s.h < L * 1.5 && s.w < L * 1.4 &&
+      s.y > line.base - L * 1.35 - 1 && s.y + s.h > line.base - L * 0.35 && s.y + s.h < line.base + L * 0.45 + 1 &&
+      Math.abs(s.tr - line.fg[0]) + Math.abs(s.tg - line.fg[1]) + Math.abs(s.tb - line.fg[2]) < 60 &&
+      !kept.some((k) => k !== line && overlap(s, k.box) > 0));
+    for (const side of [-1, 1]) for (let n = 0; n < 8; n++) {
+      let next = null, best = Infinity;
+      for (const s of fits) {
+        const gap = side < 0 ? b.x - s.x - s.w : s.x - b.x - b.w;
+        const past = side < 0 ? b.x - s.x : s.x + s.w - b.x - b.w;
+        // Across a space only a full-height letter or number on the same baseline counts.
+        const alone = Math.abs(s.y + s.h - line.base) <= tol && Math.abs(s.h - L) <= tol;
+        if (past < 1 || gap < -L * 0.3 || gap > L * (alone ? 1.4 : 0.45)) continue;
+        // Of the pieces that start at the same place, take the whole letter.
+        const cost = gap - s.h * 0.2 - s.w * 0.1;
+        if (cost < best) { best = cost; next = s; }
+      }
+      if (!next) break;
+      const x0 = Math.min(b.x, next.x), y0 = Math.min(b.y, next.y);
+      b.w = Math.max(b.x + b.w, next.x + next.w) - x0; b.h = Math.max(b.y + b.h, next.y + next.h) - y0; b.x = x0; b.y = y0;
+      line.parts++;
     }
   }
 
