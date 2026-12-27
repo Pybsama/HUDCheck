@@ -69,8 +69,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .frame.drawing .mark { pointer-events: none; opacity: .3; }
 .mark { position: absolute; border: 2px solid var(--mark); box-shadow: 0 0 0 1.5px var(--ink), inset 0 0 0 1.5px var(--ink); background: none; padding: 0; cursor: pointer; border-radius: 2px; }
 .mark.warning { border-style: dashed; }
-.mark b { position: absolute; top: -3px; right: calc(100% + 4px); font: 700 14px/20px var(--body); min-width: 22px; padding: 0 5px; text-align: center; white-space: nowrap; background: var(--mark); color: var(--ink); border: 1px solid var(--ink); border-radius: 3px; }
-.mark.right b { right: auto; left: calc(100% + 4px); }
+.mark b { position: absolute; font: 700 14px/20px var(--body); min-width: 22px; padding: 0 5px; text-align: center; white-space: nowrap; background: var(--mark); color: var(--ink); border: 1px solid var(--ink); border-radius: 3px; }
 .mark.on { z-index: 3; border-color: #fff; border-style: solid; box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px #fff; }
 .mark.on b { background: #fff; }
 #handBox { position: absolute; border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--ink); pointer-events: none; }

@@ -2,7 +2,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict'), path = require('node:path'), fs = require('node:fs'), vm = require('node:vm');
 const HC = require('../js/core/color.js');
-for (const f of ['core/text-model', 'core/textfinder', 'core/analyze', 'core/measure-box', 'devices', 'checks/text-size', 'checks/contrast', 'checks/color-blindness']) require(`../js/${f}.js`);
+for (const f of ['core/text-model', 'core/textfinder', 'core/analyze', 'core/measure-box', 'devices', 'tags', 'checks/text-size', 'checks/contrast', 'checks/color-blindness']) require(`../js/${f}.js`);
 const readPng = require('./png.js');
 const C = HC.color, device = (id) => HC.devices.find((d) => d.id === id);
 const near = (a, b, by) => assert.ok(Math.abs(a - b) <= by, `${a} should be within ${by} of ${b}`);
@@ -151,4 +151,18 @@ test('color warnings point at the closest pair', () => {
   const image = picture(400, 300, [0, 0, 0], []), cream = [245, 224, 169], green = [80, 255, 126];
   const [f] = run('color-blindness', { image, texts: [at(300, 10, cream), at(20, 240, cream), at(20, 260, green)] });
   assert.deepEqual([f.box.y, f.box2.y].sort(), [240, 260]);
+});
+
+test('numbers next to the marks never cover each other', () => {
+  // Small panels in the corners of a game, with several short lines of text close together.
+  const at = (x, y, w, h, tagW) => ({ x, y, w, h, tagW: tagW || 22, tagH: 22 });
+  const marks = [at(18, 64, 34, 14), at(18, 79, 62, 32), at(520, 64, 50, 14), at(520, 79, 62, 32), at(18, 433, 45, 14, 56), at(18, 449, 62, 20), at(18, 470, 45, 12, 77), at(790, 480, 30, 12), at(0, 0, 828, 517)];
+  const tags = HC.placeTags(marks, 828, 517).map((t, i) => ({ ...t, w: marks[i].tagW, h: marks[i].tagH }));
+  tags.forEach((a, i) => {
+    assert.ok(a.x >= 0 && a.y >= 0 && a.x + a.w <= 828 && a.y + a.h <= 517, `number ${i + 1} is outside the picture`);
+    for (const b of tags.slice(i + 1)) assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, `${JSON.stringify(a)} covers ${JSON.stringify(b)}`);
+  });
+  // With room to spare, the number stays in its usual place: left of the mark, at its top.
+  const [one] = HC.placeTags([at(300, 200, 100, 20)], 828, 517);
+  assert.ok(one.x + 22 <= 300 && Math.abs(one.y - 200) <= 3);
 });

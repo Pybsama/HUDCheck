@@ -114,12 +114,21 @@
       const pad = 5, x = at.x + b.x * at.k - pad, y = at.y + b.y * at.k - pad;
       // Clicking again goes to the next finding at the same place.
       const next = () => list[(list.indexOf(S.selected) + 1) % list.length];
-      const m = el('button', { type: 'button', className: `mark ${level}${x < d.width * 0.05 ? ' right' : ''}${list.includes(S.selected) ? ' on' : ''}`, onclick: () => select(next(), true) }, el('b', { textContent: label }));
+      const m = el('button', { type: 'button', className: `mark ${level}${list.includes(S.selected) ? ' on' : ''}`, onclick: () => select(next(), true) }, el('b', { textContent: label }));
       m.setAttribute('aria-label', list.map((i) => `Finding ${i + 1}: ${S.findings[i].title}`).join('. '));
       Object.assign(m.style, { left: (100 * x) / d.width + '%', top: (100 * y) / d.height + '%', width: (100 * (b.w * at.k + pad * 2)) / d.width + '%', height: (100 * (b.h * at.k + pad * 2)) / d.height + '%' });
       box.append(m);
     }
+    layTags();
   }
+
+  /** Puts the numbers next to their marks. Runs again when the picture changes size. */
+  function layTags() {
+    const all = [...$('marks').children], area = $('marks').parentElement;
+    const spots = HC.placeTags(all.map((m) => ({ x: m.offsetLeft, y: m.offsetTop, w: m.offsetWidth, h: m.offsetHeight, tagW: m.firstChild.offsetWidth, tagH: m.firstChild.offsetHeight })), area.clientWidth, area.clientHeight);
+    all.forEach((m, i) => Object.assign(m.firstChild.style, { left: spots[i].x - m.offsetLeft - m.clientLeft + 'px', top: spots[i].y - m.offsetTop - m.clientTop + 'px' }));
+  }
+  new ResizeObserver(layTags).observe($('view'));
 
   /* ---------- report ---------- */
   function check() {
@@ -258,13 +267,17 @@
     const HEAD = 'Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif', BODY = '"Segoe UI", system-ui, sans-serif';
     g.fillStyle = '#fbfcfc'; g.fillRect(0, 0, c.width, c.height);
     g.imageSmoothingQuality = 'high'; g.drawImage(canvas, 0, 0, W, ph);
-    for (const { box: b, level, label } of places()) {
-      const x = (at.x + b.x * at.k - 5) * k, y = (at.y + b.y * at.k - 5) * k, w = (b.w * at.k + 10) * k, h = (b.h * at.k + 10) * k;
+    g.font = `700 20px ${BODY}`;
+    const marks = places().map((m) => ({ ...m, x: (at.x + m.box.x * at.k - 5) * k, y: (at.y + m.box.y * at.k - 5) * k, w: (m.box.w * at.k + 10) * k, h: (m.box.h * at.k + 10) * k, tagW: g.measureText(m.label).width + 14, tagH: 26 }));
+    const tags = HC.placeTags(marks, W, ph);
+    marks.forEach(({ x, y, w, h, level }) => {
       g.lineWidth = 6; g.strokeStyle = '#14242c'; g.strokeRect(x, y, w, h);
       g.lineWidth = 3; g.strokeStyle = '#ffc845'; g.setLineDash(level === 'warning' ? [9, 6] : []); g.strokeRect(x, y, w, h); g.setLineDash([]);
-      g.font = `700 20px ${BODY}`; const tw = g.measureText(label).width + 14, tx = x > tw + 8 ? x - tw - 4 : x + w + 4;
-      g.fillStyle = '#ffc845'; g.fillRect(tx, y, tw, 26); g.fillStyle = '#14242c'; g.textAlign = 'left'; g.fillText(label, tx + 7, y + 20);
-    }
+    });
+    marks.forEach(({ label, tagW, tagH }, i) => {
+      const { x, y } = tags[i];
+      g.fillStyle = '#ffc845'; g.fillRect(x, y, tagW, tagH); g.fillStyle = '#14242c'; g.textAlign = 'left'; g.fillText(label, x + 7, y + 20);
+    });
     g.fillStyle = '#14242c'; g.font = `600 40px ${HEAD}`; g.fillText($('summary').querySelector('h2').textContent, 40, ph + 66);
     const color = { problem: '#a3231a', warning: '#7a4b00', good: '#17623a' };
     rows.forEach((r, i) => {
