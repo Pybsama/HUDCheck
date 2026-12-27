@@ -2,13 +2,15 @@
 
 **See your game the way other players will.** Drop in a screenshot and find text that is too small, too faint, or only makes sense if you can tell red from green.
 
+**[Try it in your browser](https://ibrahim0795.github.io/HUDCheck/)**
+
 ![HUDCheck marking small text, faint text and red and green health bars in an example game](docs/screenshot.png)
 
 You make your game on one screen. People play it on a Steam Deck, on a TV across the room, on a phone. HUDCheck shows your screenshot on those screens, checks it, and tells you in plain words what to fix.
 
 - **Works with any engine.** All it needs is a picture.
 - **Private.** Everything runs in your browser. Your screenshot is never uploaded.
-- **Nothing to install.** Download this project and open `index.html`.
+- **Nothing to install.** Use [the website](https://ibrahim0795.github.io/HUDCheck/), or download this project and open `index.html`.
 
 ## What it checks
 
