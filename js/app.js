@@ -249,7 +249,7 @@
     v.style.width = css + 'px';
     $('device').className = 'device' + (d.id === 'tv' ? ' tv' : '');
     const cut = css > window.innerWidth - 60;
-    $('realText').textContent = `Sit about ${SEAT_CM} cm from your screen. A ${d.inches} inch ${d.id === 'desktop' ? 'PC monitor' : d.id === 'phone' ? 'phone' : d.name} seen from ${d.distanceCm} cm looks this big.` + (cut ? ' Make this window bigger to see all of it.' : '');
+    $('realText').textContent = `Sit about ${SEAT_CM} cm from your screen. A ${d.inches} inch ${d.on.replace(/^an? /, '')} seen from ${d.distanceCm} cm looks this big.` + (cut ? ' Make this window bigger to see all of it.' : '');
   }
   for (const i of [11.6, 13.3, 14, 15.6, 16, 17.3, 21.5, 24, 27, 32]) $('inches').append(el('option', { value: i, textContent: `${i} inches` }));
   $('inches').value = '15.6';

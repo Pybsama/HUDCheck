@@ -16,7 +16,7 @@ You make your game on one screen. People play it on a Steam Deck, on a TV across
 
 | Check | What it looks for | Based on |
 | --- | --- | --- |
-| Text size | Letters too small for a Steam Deck, TV, PC or phone | [Valve's Steam Deck guide](https://partner.steamgames.com/doc/steamdeck/compat), [Xbox guideline 101](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/101) |
+| Text size | Letters too small for a Steam Deck, ROG Ally, Switch OLED, TV, PC or phone | [Valve's Steam Deck guide](https://partner.steamgames.com/doc/steamdeck/compat), [Xbox guideline 101](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/101), [Xbox handheld guidelines](https://learn.microsoft.com/en-us/gaming/gdk/docs/gdk-dev/pc-dev/handheld/handheld-guidelines-and-testcases) |
 | Contrast | Text that blends into what is behind it | [Xbox guideline 102](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/102), [WCAG 2.1](https://www.w3.org/TR/WCAG21/#contrast-minimum) |
 | Color blindness | Bars, icons and text that only differ by a color some players can't tell apart | [Xbox guideline 103](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/103) |
 
