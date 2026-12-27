@@ -21,7 +21,7 @@
       source: 'https://partner.steamgames.com/doc/steamdeck/compat',
     },
     {
-      id: 'tv', name: 'TV', on: 'a TV', width: 1920, height: 1080, inches: 55, distanceCm: 270,
+      id: 'tv', name: 'TV / console', on: 'a TV', width: 1920, height: 1080, inches: 55, distanceCm: 270,
       minText: 26, goodText: 26, textRule: 'line',
       rule: 'Xbox guidelines ask for text at least 26 pixels tall at 1080p on a console.',
       source: 'https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/101',
