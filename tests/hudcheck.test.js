@@ -103,7 +103,8 @@ test('the page loads every script and check in the project', () => {
   const walk = (d) => fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
   assert.deepEqual([...listed].sort(), walk('js').sort());
   for (const f of listed) new vm.Script(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f });
-  assert.doesNotMatch(html, /src="https?:|href="https?:/, 'the page must not load anything from the internet');
+  // A link only opens when someone clicks it, so <a> is fine. Everything else would load by itself.
+  assert.doesNotMatch(html.replace(/<a\s[^>]*>/g, ''), /src="https?:|href="https?:/, 'the page must not load anything from the internet');
 });
 
 // Pixel letters, five dots wide and seven tall, like the fonts in many small games.
