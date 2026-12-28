@@ -46,10 +46,9 @@ HUDCheck only sees a picture. It can't tell whether your game runs well on a dev
 
 Ideas, bug reports and new checks are welcome. A check is one small file: see [CONTRIBUTING.md](CONTRIBUTING.md). Good places to start:
 
-- a check for text too close to the edge of a TV
-- more devices, such as other handhelds
-- better reading of Chinese, Japanese, Korean, Arabic and Cyrillic text
-- screenshots of your own game where HUDCheck got something wrong
+- **New here?** Pick a [good first issue](https://github.com/ibrahim0795/HUDCheck/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). These are small and say where to look in the code.
+- **Want something bigger?** See everything that [needs help](https://github.com/ibrahim0795/HUDCheck/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22).
+- **Don't code?** Help [translate the page](https://github.com/ibrahim0795/HUDCheck/issues/7), or send a screenshot of your own game where HUDCheck got something wrong.
 
 ## License
 
