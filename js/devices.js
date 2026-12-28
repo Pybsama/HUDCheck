@@ -3,6 +3,7 @@
  *
  *  name / on      short name for the button, and how it reads in a sentence
  *  width/height   screen size in pixels
+ *  rotates        turn the screen upright for tall screenshots
  *  inches         screen diagonal
  *  distanceCm     how far away people usually sit
  *  minText        letters shorter than this many pixels are a problem
@@ -33,7 +34,7 @@
       source: 'https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/101',
     },
     {
-      id: 'phone', name: 'Phone', on: 'a phone', width: 2400, height: 1080, inches: 6.5, distanceCm: 30,
+      id: 'phone', name: 'Phone', on: 'a phone', width: 2400, height: 1080, rotates: true, inches: 6.5, distanceCm: 30,
       minText: 73, goodText: 73, textRule: 'line',
       rule: 'Xbox guidelines ask for text at least 18 pixels tall per 100 pixels-per-inch on phones. This phone has 405.',
       source: 'https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/101',
