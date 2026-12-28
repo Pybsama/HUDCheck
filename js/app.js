@@ -13,7 +13,11 @@
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const nextFrame = () => new Promise((r) => { let done = false; const go = () => { if (!done) { done = true; r(); } }; requestAnimationFrame(() => setTimeout(go)); setTimeout(go, 120); });
 
-  const S = { image: null, name: '', texts: [], hidden: new Set(), device: HC.devices[0], vision: 'normal', findings: [], selected: -1, open: new Set(), cache: new Map(), job: 0 };
+  const S = {
+    image: null, name: '', texts: [], hidden: new Set(), preset: HC.devices[0], vision: 'normal',
+    findings: [], selected: -1, open: new Set(), cache: new Map(), job: 0,
+    get device() { return HC.screenFor(this.image, this.preset); },
+  };
 
   /* ---------- loading ---------- */
   function fail(message) { $('error').textContent = message; $('error').hidden = false; window.scrollTo(0, 0); }
@@ -318,7 +322,7 @@
       $(box).append(el('label', {}, input, el('span', { textContent: label })));
     }
   }
-  choices('devices', 'device', HC.devices.map((d) => [d.id, d.name]), S.device.id, (id) => { S.device = HC.devices.find((d) => d.id === id); $('handResult').textContent = ''; drawView(); check(); });
+  choices('devices', 'device', HC.devices.map((d) => [d.id, d.name]), S.device.id, (id) => { S.preset = HC.devices.find((d) => d.id === id); $('handResult').textContent = ''; drawView(); check(); });
   choices('visions', 'vision', [['normal', 'Typical'], ['protan', 'Red-blind'], ['deutan', 'Green-blind'], ['tritan', 'Blue-blind']], 'normal', (v) => { S.vision = v; drawView(); drawMarks(); drawReport(); });
   $('hand').onclick = () => setHand($('hand').getAttribute('aria-pressed') !== 'true');
   $('example').onclick = () => load(HC.drawExample(), 'Example game');

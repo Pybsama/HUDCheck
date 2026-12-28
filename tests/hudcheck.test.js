@@ -42,6 +42,26 @@ test('every device has a complete rule and a link to where it comes from', () =>
   }
 });
 
+test('an upright screenshot uses the full height of a phone for text checks', () => {
+  const phone = device('phone');
+  const portrait = { width: 1080, height: 2400, data: new Uint8ClampedArray(1080 * 2400 * 4) };
+  const size = (letter) => HC.runChecks(portrait, [text(letter, [255, 255, 255], [0, 0, 0])], phone)
+    .filter((f) => f.check === 'text-size').map((f) => f.level);
+  assert.deepEqual(size(70), []); // A line about 90 pixels tall.
+  assert.deepEqual(size(30), ['problem']);
+});
+
+test('only a phone turns to fit a tall picture, without changing the device preset', () => {
+  const phone = device('phone');
+  const portrait = { width: 1080, height: 2400 };
+  assert.equal(HC.scaleOn(portrait, phone), 1);
+  assert.equal(HC.scaleOn({ width: 720, height: 1280 }, phone), 1.5);
+  assert.equal(HC.scaleOn({ width: 2400, height: 1080 }, phone), 1);
+  assert.equal(HC.scaleOn({ width: 1080, height: 1080 }, phone), 1);
+  assert.equal(HC.scaleOn(portrait, device('desktop')), 1080 / 2400);
+  assert.deepEqual([phone.width, phone.height], [2400, 1080]);
+});
+
 test('text size follows the Steam Deck limits', () => {
   const at = (h) => run('text-size', { texts: [text(h, [255, 255, 255], [0, 0, 0])], device: device('steam-deck'), scale: 1 }).map((f) => f.level);
   assert.deepEqual([at(8), at(9), at(11), at(12)], [['problem'], ['warning'], ['warning'], []]);

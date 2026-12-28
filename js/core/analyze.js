@@ -47,8 +47,19 @@
     return { width: w, height: h, data: out };
   }
 
+  /** Fit a rotating device to this picture without changing the shared preset. */
+  HC.screenFor = function (img, device) {
+    if (device.rotates && img && img.height > img.width && device.width > device.height) {
+      return { ...device, width: device.height, height: device.width };
+    }
+    return device;
+  };
+
   /** How big one screenshot pixel becomes on a device, if the whole picture is fitted to its screen. */
-  HC.scaleOn = (img, device) => Math.min(device.width / img.width, device.height / img.height);
+  HC.scaleOn = function (img, device) {
+    const screen = HC.screenFor(img, device);
+    return Math.min(screen.width / img.width, screen.height / img.height);
+  };
 
   /** Finds text, in steps, so a web page can show progress. Yields 0..1, returns the list. */
   function* findText(img) {
@@ -92,7 +103,8 @@
 
   /** Runs every check for one device. Returns [{ check, level, title, detail, fix, box }]. */
   HC.runChecks = function (image, texts, device) {
-    const ctx = { image, texts, device, scale: HC.scaleOn(image, device) };
+    const screen = HC.screenFor(image, device);
+    const ctx = { image, texts, device: screen, scale: HC.scaleOn(image, screen) };
     const order = { problem: 0, warning: 1 };
     return HC.checks.flatMap((c) => c.run(ctx).map((f) => ({ check: c.id, ...f })))
       .sort((a, b) => order[a.level] - order[b.level]);
